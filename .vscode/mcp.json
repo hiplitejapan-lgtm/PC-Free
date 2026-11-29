@@ -1,18 +1,13 @@
 {
-  "//": "Workspace MCP config for VS Code / Copilot agent mode. Note the top-level key is 'servers' here; portable root .mcp.json uses 'mcpServers' instead - mixing the two up is the most common silent failure.",
-
   "servers": {
     "github": {
       "type": "http",
       "url": "https://api.githubcopilot.com/mcp/"
     },
-
     "github-readonly": {
-      "//": "Use this instead of the entry above while you build trust with the agent.",
       "type": "http",
       "url": "https://api.githubcopilot.com/mcp/readonly"
     },
-
     "filesystem": {
       "type": "stdio",
       "command": "npx",
