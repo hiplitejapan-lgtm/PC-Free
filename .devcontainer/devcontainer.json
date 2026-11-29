@@ -17,5 +17,29 @@
   "otherPortsAttributes": {
     "onAutoForward": "ignore"
   },
+
+  "//": "Part 2 of the Windows container boots after the codespace is up. Errors here must NOT abort creation, or you lose the shell.",
+
+  "postCreateCommand": "sudo apt-get update -qq && sudo apt-get install -y -qq nodejs npm",
+  "postStartCommand": "bash -lc 'ls -l /dev/kvm 2>/dev/null && docker start windows 2>/dev/null || echo \"PC-Free: no /dev/kvm in this codespace - see README > KVM\"'",
+
+  "customizations": {
+    "vscode": {
+      "mcp": {
+        "servers": {
+          "github": {
+            "type": "http",
+            "url": "https://api.githubcopilot.com/mcp/"
+          },
+          "filesystem": {
+            "type": "stdio",
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-filesystem", "/workspaces"]
+          }
+        }
+      }
+    }
+  },
+
   "initializeCommand": "docker system prune --all --force"
 }
