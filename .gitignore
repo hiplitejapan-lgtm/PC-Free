@@ -1,0 +1,17 @@
+# Windows / QEMU disk images and install ISOs pulled by dockur/windows
+windows/
+*.iso
+*.img
+
+# Credentials — never commit these
+.env
+.env.*
+
+# Docker data root used inside Codespaces
+/tmp/docker-data/
+
+# OS + editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/

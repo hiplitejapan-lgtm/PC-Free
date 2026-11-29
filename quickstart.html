@@ -521,7 +521,7 @@ pre .n      { color: #fbbf24; }
         <div class="step-content">
           <span class="step-tag github"><i class="ti ti-brand-github"></i> GitHub</span>
           <div class="step-title">Create your repository & Codespace</div>
-          <div class="step-desc">Fork the PC-Free repo and launch a maximum-capacity Codespace. <strong>No local setup required.</strong></div>
+          <div class="step-desc">Fork the PC-Free repo and launch a Codespace. The container config ships in the repo, so <strong>there is nothing to install or configure by hand.</strong></div>
           <div class="gh-card">
             <div class="gh-card-header">
               <i class="ti ti-brand-github"></i>
@@ -530,8 +530,9 @@ pre .n      { color: #fbbf24; }
             <ul class="gh-steps-list">
               <li class="gh-step-item"><span class="gh-num">1</span> Go to <em>github.com/jephersonRD/pc-free</em> and click <em>Fork</em> (top right)</li>
               <li class="gh-step-item"><span class="gh-num">2</span> In your forked repo, click <em>Code → Codespaces → New codespace</em></li>
-              <li class="gh-step-item"><span class="gh-num">3</span> Click <em>Configure and create codespace</em> and select the <em>largest available machine type</em> (4-core or higher)</li>
-              <li class="gh-step-item"><span class="gh-num">4</span> Wait ~2 min for the environment to load — a VS Code window will open in your browser</li>
+              <li class="gh-step-item"><span class="gh-num">3</span> Click <em>Configure and create codespace</em> and pick a machine type. <em>4-core (16 GB)</em> is the sweet spot: Windows gets half the RAM and keeps 30 free hours per month. 2-core (8 GB) is slower but gives you 60 hours.</li>
+              <li class="gh-step-item"><span class="gh-num">4</span> The first boot downloads Windows and can take 10–20 minutes. Watch progress in the <em>Ports</em> tab on port <em>8006</em>, or with <em>docker logs -f windows</em>.</li>
+              <li class="gh-step-item"><span class="gh-num">5</span> If the log says <em>KVM acceleration is not available</em>, stop the container and re-run it with <code class="inline">KVM=N</code> added to the environment. It still works, just much slower.</li>
             </ul>
           </div>
         </div>
@@ -665,11 +666,8 @@ Docker Root Dir: /tmp/docker-data  ← must show this</span></pre>
               <div class="file-name"><i class="ti ti-file-code"></i> windows10.yml</div>
               <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy"></i> Copy</button>
             </div>
-            <pre><span class="c"># Before running docker-compose up, execute:</span>
-<span class="c"># bash check_github_follow.sh || exit 1</span>
-<span class="c"># If you don't follow https://github.com/jephersonRD</span>
-<span class="c"># the environment will NOT start.</span>
-
+            <pre><span class="c"># Local Docker only — needs /dev/kvm. In Codespaces the</span>
+<span class="c"># .devcontainer/ folder already configures this for you.</span>
 <span class="k">services:</span>
   <span class="k">windows:</span>
     <span class="k">image:</span> <span class="s">dockurr/windows</span>
@@ -686,16 +684,14 @@ Docker Root Dir: /tmp/docker-data  ← must show this</span></pre>
       - <span class="s">"8006:8006"</span>
       - <span class="s">"3389:3389/tcp"</span>
     <span class="k">volumes:</span>
-      - <span class="s">/tmp/docker-data:/mnt/disco1</span>
-      - <span class="s">windows-data:/mnt/windows-data</span>
+      - <span class="s">./windows:/storage</span>
     <span class="k">devices:</span>
       - <span class="s">"/dev/kvm:/dev/kvm"</span>
       - <span class="s">"/dev/net/tun:/dev/net/tun"</span>
     <span class="k">stop_grace_period:</span> <span class="s">2m</span>
     <span class="k">restart:</span> <span class="s">always</span>
 
-<span class="k">volumes:</span>
-  <span class="k">windows-data:</span></pre>
+</pre>
           </div>
         </div>
       </div>
@@ -751,7 +747,7 @@ Docker Root Dir: /tmp/docker-data  ← must show this</span></pre>
               <span class="term-label">codespace ~ bash</span>
               <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy"></i> Copy</button>
             </div>
-            <pre><span class="prompt">$</span> <span class="cmd">docker-compose</span> <span class="flag">-f</span> <span class="path">windows10.yml</span> up</pre>
+            <pre><span class="prompt">$</span> <span class="cmd">docker compose</span> <span class="flag">-f</span> <span class="path">windows10.yml</span> up</pre>
           </div>
           <div style="margin-top:10px;"></div>
           <div class="success-box">

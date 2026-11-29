@@ -1,0 +1,36 @@
+# PC-Free — Codespaces container stack
+#
+# This file is only read by GitHub Codespaces (.devcontainer/devcontainer.json).
+# It is NOT a docker-compose file you run by hand — Codespaces starts it for you
+# when the codespace is created.
+#
+# Sized to whatever machine type the codespace was given:
+#   RAM_SIZE / CPU_CORES: "half"  -> use half of the machine
+#   DISK_SIZE:            "max"   -> grow the Windows disk to the largest size that fits
+#
+# The upstream project does exactly this for its own Codespaces setup:
+# https://github.com/dockur/windows/blob/master/.devcontainer/codespaces.yml
+
+services:
+  windows:
+    container_name: windows
+    image: ghcr.io/dockur/windows
+    environment:
+      VERSION: "10"
+      RAM_SIZE: "half"
+      CPU_CORES: "half"
+      DISK_SIZE: "max"
+      DISK_MINIMUM: "1G"
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - 8006:8006
+      - 3389:3389/tcp
+      - 3389:3389/udp
+    volumes:
+      - ./windows:/storage
+    restart: on-failure
+    stop_grace_period: 2m

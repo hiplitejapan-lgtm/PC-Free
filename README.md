@@ -129,9 +129,8 @@ Asegúrate de que `Docker Root Dir` sea `/tmp/docker-data`.
 ## 🧱 Archivo `windows10.yml`
 
 ```yaml
-# Antes de ejecutar docker-compose up, ejecuta:
-# bash check_github_follow.sh || exit 1
-# Si no sigues a https://github.com/jephersonRD, el entorno no se iniciará.
+# Solo para Docker local (requiere /dev/kvm).
+# En Codespaces no necesitas este archivo: .devcontainer/ ya lo configura.
 services:
   windows:
     image: dockurr/windows
@@ -148,16 +147,12 @@ services:
       - "8006:8006"
       - "3389:3389/tcp"
     volumes:
-      - /tmp/docker-data:/mnt/disco1
-      - windows-data:/mnt/windows-data
+      - ./windows:/storage
     devices:
       - "/dev/kvm:/dev/kvm"
       - "/dev/net/tun:/dev/net/tun"
     stop_grace_period: 2m
     restart: always
-
-volumes:
-  windows-data:
 ```
 
 ---
@@ -183,7 +178,7 @@ echo ".env" >> .gitignore
 ### Iniciar por primera vez
 
 ```bash
-docker-compose -f windows10.yml up
+docker compose -f windows10.yml up
 ```
 
 ### 🔌 Apagar la PC
@@ -220,7 +215,7 @@ docker stop windows
 Start the Windows container:
 
 ```bash
-docker-compose -f windows10.yml up -d
+docker compose -f windows10.yml up -d
 ```
 
 ### Stop Windows Environment
@@ -254,7 +249,7 @@ Press Ctrl+C to exit log view.
 Remove container and all data volumes:
 
 ```bash
-docker-compose -f windows10.yml down -v
+docker compose -f windows10.yml down -v
 ```
 
 **⚠️ Warning**: This deletes all Windows data permanently.
