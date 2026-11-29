@@ -870,7 +870,7 @@ code {
           <span class="code-lang">yaml</span>
           <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy"></i> Copy</button>
         </div>
-        <pre><span class="c"># Run check_github_follow.sh before docker-compose up</span>
+        <pre><span class="c"># Local Docker only — needs /dev/kvm; not needed in Codespaces</span>
 services:
   windows:
     <span class="k">image:</span> <span class="s">dockurr/windows</span>
@@ -885,11 +885,8 @@ services:
       - <span class="s">"8006:8006"</span>   <span class="c"># Web interface</span>
       - <span class="s">"3389:3389"</span>   <span class="c"># RDP</span>
     <span class="k">volumes:</span>
-      - <span class="s">/tmp/docker-data:/mnt/disco1</span>
-      - <span class="s">windows-data:/mnt/windows-data</span>
-    <span class="k">restart:</span> <span class="s">always</span>
-<span class="k">volumes:</span>
-  windows-data:</pre>
+      - <span class="s">./windows:/storage</span>
+    <span class="k">restart:</span> <span class="s">always</span></pre>
       </div>
 
       <div class="section-title-sm"><i class="ti ti-key"></i> .env file</div>
@@ -920,7 +917,7 @@ services:
           <span class="code-lang">bash</span>
           <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy"></i> Copy</button>
         </div>
-        <pre>docker-compose -f windows10.yml up</pre>
+        <pre>docker compose -f windows10.yml up</pre>
       </div>
 
       <div class="section-title-sm"><i class="ti ti-player-stop"></i> Stop / Restart / Logs</div>
@@ -942,7 +939,7 @@ docker logs -f windows         <span class="c"># live logs (Ctrl+C to exit)</spa
           <span class="code-lang">bash</span>
           <button class="copy-btn" onclick="copyCode(this)"><i class="ti ti-copy"></i> Copy</button>
         </div>
-        <pre>docker-compose -f windows10.yml down -v</pre>
+        <pre>docker compose -f windows10.yml down -v</pre>
       </div>
       <div class="warn-box">
         <i class="ti ti-alert-triangle"></i>

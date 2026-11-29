@@ -1,0 +1,37 @@
+# PC-Free — local Docker deployment of Windows 10
+#
+# Use this ONLY on a machine with hardware virtualization available:
+#   Linux with /dev/kvm  ->  docker compose -f windows10.yml up -d
+#   Windows 11 + Docker Desktop with nested virtualization enabled
+#
+# Do NOT try to run this file inside a GitHub Codespace. Codespaces does not
+# reliably expose /dev/kvm, and there is nothing to set up manually there:
+# the .devcontainer/ folder already configures the Windows container for you.
+#
+# Note: on modern Docker use "docker compose" (v2), not "docker-compose" (v1).
+
+services:
+  windows:
+    image: dockurr/windows
+    container_name: windows
+    environment:
+      VERSION: "10"
+      USERNAME: ${WINDOWS_USERNAME:-Docker}
+      PASSWORD: ${WINDOWS_PASSWORD:-admin}
+      RAM_SIZE: ${WINDOWS_RAM:-4G}
+      CPU_CORES: ${WINDOWS_CPUS:-2}
+      DISK_SIZE: "64G"
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "8006:8006"
+      - "3389:3389/tcp"
+      - "3389:3389/udp"
+    volumes:
+      # /storage is the mount point dockur/windows expects for the guest disk
+      - ./windows:/storage
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    stop_grace_period: 2m
+    restart: on-failure

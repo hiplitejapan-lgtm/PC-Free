@@ -1,0 +1,57 @@
+{
+  "name": "PC-Free · Windows 10 Pro",
+  "service": "windows",
+  "containerEnv": {
+    "VERSION": "10",
+    "USERNAME": "Docker",
+    "PASSWORD": "admin"
+  },
+  "dockerComposeFile": "codespaces.yml",
+  "forwardPorts": [8006],
+  "portsAttributes": {
+    "8006": {
+      "label": "Windows (noVNC)",
+      "onAutoForward": "notify"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
+
+  // MCP servers need Node >= 24. The distro package (apt nodejs) is far older
+  // — 18 or 20 at best — so it is installed from NodeSource instead.
+  // Verified against the npm registry: @modelcontextprotocol/server-filesystem
+  // 2.x declares "node": ">=24". Installing the apt package silently gives you
+  // a broken "filesystem" server that exits on start.
+  "postCreateCommand": "sudo apt-get update -qq && sudo apt-get install -y -qq curl ca-certificates && curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - && sudo apt-get install -y -qq nodejs",
+
+  // Diagnostic only. The Windows container is started by Codespaces as the
+  // devcontainer service, so it does not need starting here.
+  //
+  // Caveat: because the Windows container IS the service, a failed boot takes
+  // the codespace down with it and this command never runs. Upstream has the
+  // same property. See README > KVM before blaming the config.
+  "postStartCommand": "bash -lc 'node -v; ls -l /dev/kvm 2>/dev/null || echo \"PC-Free: no /dev/kvm in this codespace - Windows will run in slow software emulation\"'",
+
+  "customizations": {
+    "vscode": {
+      "mcp": {
+        "servers": {
+          // Hosted by GitHub. OAuth on first use — no PAT, no Docker.
+          "github": {
+            "type": "http",
+            "url": "https://api.githubcopilot.com/mcp/"
+          },
+          // Runs inside the container against /workspaces.
+          "filesystem": {
+            "type": "stdio",
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-filesystem", "/workspaces"]
+          }
+        }
+      }
+    }
+  },
+
+  "initializeCommand": "docker system prune --all --force"
+}
