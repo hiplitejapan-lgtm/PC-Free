@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Chess.com board</title>
+<!--
+  A stand-in for the parts of Chess.com's board markup that the userscript
+  reads. It is deliberately dumb: the test driver tells it which position to
+  show, and it renders that the way Chess.com does.
+
+    <wc-chess-board class="board [flipped]">
+      <div class="highlight square-XY">   last move (X = file 1-8, Y = rank 1-8)
+      <div class="piece wp square-XY">     pieces
+
+  Query parameters:
+    api=0     do not expose board.game (forces DOM-only position tracking)
+    flip=1    show the board from Black's side
+-->
+<style>
+  html, body { margin: 0; background: #302e2b; color: #ddd; font-family: system-ui, sans-serif; }
+  header { height: 44px; display: flex; align-items: center; padding: 0 16px; background: #21201d; font-weight: 600; }
+  .layout { display: flex; gap: 24px; justify-content: center; align-items: flex-start; padding: 24px; }
+  #board-layout-chessboard { width: min(560px, calc(100vw - 48px)); }
+  wc-chess-board {
+    display: block; position: relative; width: 100%; aspect-ratio: 1 / 1; user-select: none;
+    background: repeating-conic-gradient(#eeeed2 0% 25%, #769656 0% 50%) 0 0 / 25% 25%;
+  }
+  wc-chess-board .piece, wc-chess-board .highlight { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; }
+  wc-chess-board .piece { display: flex; align-items: center; justify-content: center; font-size: min(8vw, 52px); line-height: 1; }
+  wc-chess-board .highlight { background: rgba(255, 255, 51, .5); }
+  .side { width: 240px; }
+  wc-simple-move-list { display: block; background: #21201d; border-radius: 8px; padding: 10px; min-height: 200px; font-size: 13px; }
+  wc-simple-move-list .node { display: inline-block; padding: 1px 4px; }
+</style>
+</head>
+<body>
+<header>chess.com (mock)</header>
+<div class="layout">
+  <div id="board-layout-chessboard"><wc-chess-board class="board" id="board-play-computer"></wc-chess-board></div>
+  <div class="side"><wc-simple-move-list><div class="move-list" id="moves"></div></wc-simple-move-list></div>
+</div>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var useApi = params.get('api') !== '0';
+  var board = document.getElementById('board-play-computer');
+  var movesEl = document.getElementById('moves');
+  var GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  var WHITE = ['wp', 'wn', 'wb', 'wr', 'wq', 'wk'];
+  var BLACK = ['bp', 'bn', 'bb', 'br', 'bq', 'bk'];
+
+  // Square classes carry the file and rank, whatever the orientation.
+  var css = '';
+  for (var x = 1; x <= 8; x++) {
+    for (var y = 1; y <= 8; y++) {
+      css += 'wc-chess-board .square-' + x + y + '{transform:translate(' + ((x - 1) * 100) + '%,' + ((8 - y) * 100) + '%)}';
+      css += 'wc-chess-board.flipped .square-' + x + y + '{transform:translate(' + ((8 - x) * 100) + '%,' + ((y - 1) * 100) + '%)}';
+    }
+  }
+  WHITE.forEach(function (c) { css += 'wc-chess-board .piece.' + c + '{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000}'; });
+  BLACK.forEach(function (c) { css += 'wc-chess-board .piece.' + c + '{color:#111}'; });
+  var style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  function squareClass(sq) { return 'square-' + (sq.charCodeAt(0) - 96) + sq[1]; }
+
+  function piecesOf(fen) {
+    var out = new Map();
+    fen.split(' ')[0].split('/').forEach(function (row, i) {
+      var file = 0;
+      for (var j = 0; j < row.length; j++) {
+        var ch = row[j];
+        if (ch >= '1' && ch <= '8') { file += Number(ch); continue; }
+        out.set('abcdefgh'[file] + (8 - i), ch);
+        file++;
+      }
+    });
+    return out;
+  }
+
+  var current = new Map(); // square -> { el, code }
+  var fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+  // opts: { fen, lastMove: {from, to}, flipped, san: [..], fadeMs }
+  function render(opts) {
+    opts = opts || {};
+    if (opts.fen) fen = opts.fen;
+    board.classList.toggle('flipped', !!opts.flipped);
+
+    var next = piecesOf(fen);
+    var moved = opts.lastMove ? opts.lastMove.from : null;
+    current.forEach(function (cur, sq) {
+      if (next.get(sq) === cur.code) return;
+      current.delete(sq);
+      if (sq === moved || !opts.fadeMs) {
+        cur.el.remove(); // the piece that moved simply changes square
+      } else {
+        // A captured piece lingers on the board for a moment, as on Chess.com.
+        setTimeout(function () { cur.el.remove(); }, opts.fadeMs);
+      }
+    });
+    next.forEach(function (code, sq) {
+      if (current.has(sq)) return;
+      var el = document.createElement('div');
+      var cls = code === code.toUpperCase() ? 'w' + code.toLowerCase() : 'b' + code.toLowerCase();
+      el.className = 'piece ' + cls + ' ' + squareClass(sq);
+      el.textContent = GLYPH[code.toLowerCase()];
+      board.appendChild(el);
+      current.set(sq, { el: el, code: code });
+    });
+
+    board.querySelectorAll('.highlight').forEach(function (h) { h.remove(); });
+    if (opts.lastMove) {
+      [opts.lastMove.from, opts.lastMove.to].forEach(function (sq) {
+        var h = document.createElement('div');
+        h.className = 'highlight ' + squareClass(sq);
+        board.appendChild(h);
+      });
+    }
+
+    if (useApi) {
+      board.game = {
+        getFEN: function () { return fen; },
+        getPlayingAs: function () { return opts.flipped ? 2 : 1; },
+      };
+    }
+
+    movesEl.textContent = '';
+    (opts.san || []).forEach(function (san) {
+      var node = document.createElement('span');
+      node.className = 'node';
+      node.textContent = san;
+      movesEl.appendChild(node);
+    });
+  }
+
+  window.mockBoard = { render: render };
+  render({ flipped: params.get('flip') === '1' });
+})();
+</script>
+</body>
+</html>

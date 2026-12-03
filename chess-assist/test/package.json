@@ -1,0 +1,15 @@
+{
+  "name": "chess-assist-test",
+  "private": true,
+  "type": "module",
+  "description": "Checks for chess-assist.user.js: unit tests in Node and an end-to-end run in headless Chromium",
+  "scripts": {
+    "test": "node unit.mjs && node run.mjs",
+    "test:unit": "node unit.mjs",
+    "test:e2e": "node run.mjs"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "158.0.0",
+    "puppeteer-core": "26.0.0"
+  }
+}
